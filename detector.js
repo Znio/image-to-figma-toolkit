@@ -93,10 +93,14 @@ function detectComponents({ data, width, height }, sourceWidth = width, sourceHe
   const counts = {};
   return results.slice(0,300).sort((a,b) => a.y-b.y || a.x-b.x).map(({type,x,y,w,h},i) => {
     counts[type] = (counts[type] || 0)+1;
+    const cx = Math.min(width - 1, Math.max(0, Math.floor(x + w / 2)));
+    const cy = Math.min(height - 1, Math.max(0, Math.floor(y + h / 2)));
+    const pixel = (cy * width + cx) * 4;
     return {id:'layer-'+i, name:type+' '+counts[type], type,
       x:Math.round(x*sx), y:Math.round(y*sy),
       width:Math.round((x+w)*sx)-Math.round(x*sx),
-      height:Math.round((y+h)*sy)-Math.round(y*sy)};
+      height:Math.round((y+h)*sy)-Math.round(y*sy),
+      color: { r: data[pixel] / 255, g: data[pixel + 1] / 255, b: data[pixel + 2] / 255 }};
   });
 }
 
