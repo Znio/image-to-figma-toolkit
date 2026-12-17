@@ -1,0 +1,8 @@
+<main><h2>Image to Figma Toolkit</h2><p id="status">Connecting to local bridge.</p><script>
+const status = document.getElementById('status');
+const socket = new WebSocket('ws://localhost:4876');
+socket.addEventListener('open', () => { status.textContent = 'Connected. Use Send to Figma in the toolkit.'; socket.send(JSON.stringify({ role: 'figma-plugin' })); });
+socket.addEventListener('message', event => { const message = JSON.parse(event.data); if (message.type === 'import-structure') parent.postMessage({ pluginMessage: message }, '*'); });
+socket.addEventListener('close', () => { status.textContent = 'Bridge disconnected.'; });
+</script></main>
+
