@@ -58,7 +58,8 @@ function exportStructure() {
 }
 
 async function sendToFigma() {
-  const payload = { version: '0.1.0', source: { name: state.image.name, type: state.image.type }, frame: state.frame, components: state.components };
+  const imageDataUrl = await fileToDataUrl(state.image);
+  const payload = { version: '0.1.0', source: { name: state.image.name, type: state.image.type }, imageDataUrl, frame: state.frame, components: state.components };
   if (window.desktopApp?.sendStructure) {
     const result = await window.desktopApp.sendStructure(payload);
     addMessage(result.connected ? 'Sent the structure to the Figma plugin.' : `Bridge is offline. Start it on ws://127.0.0.1:${result.port}.`, 'assistant');
@@ -69,6 +70,15 @@ async function sendToFigma() {
     socket.addEventListener('open', () => { socket.send(JSON.stringify({ type: 'import-structure', payload })); addStatusMessage('Sent the structure to the Figma plugin.', 'success'); setTimeout(() => socket.close(), 100); });
     socket.addEventListener('error', () => addStatusMessage('Bridge is offline. Start the local bridge on port 4876.', 'error'));
   } catch (_) { addStatusMessage('Bridge is unavailable in this browser.', 'error'); }
+}
+
+function fileToDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
 }
 
 function applyPrompt(prompt) {
