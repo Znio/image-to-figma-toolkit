@@ -1,0 +1,11 @@
+{
+  "name": "Image to Figma Toolkit",
+  "short_name": "Image2Figma",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f5f7fb",
+  "theme_color": "#6941c6",
+  "description": "Reconstruct UI screenshots into editable Figma structures.",
+  "icons": []
+}
+
