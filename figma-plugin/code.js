@@ -11,6 +11,7 @@ figma.ui.onmessage = (message) => {
       Math.max(1, structure.frame?.width || 1),
       Math.max(1, structure.frame?.height || 1)
     );
+    frame.fills = [{ type: 'SOLID', color: { r: 1, g: 1, b: 1 } }];
 
     if (structure.imageDataUrl) {
       const comma = structure.imageDataUrl.indexOf(',');
@@ -20,28 +21,53 @@ figma.ui.onmessage = (message) => {
       const bytes = Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
       const image = figma.createImage(bytes);
 
-      const screenshot = figma.createRectangle();
-      screenshot.name = 'Source screenshot';
-      screenshot.resize(frame.width, frame.height);
-      screenshot.fills = [{ type: 'IMAGE', imageHash: image.hash, scaleMode: 'FILL' }];
-      frame.appendChild(screenshot);
-      screenshot.x = 0;
-      screenshot.y = 0;
+      const reference = figma.createRectangle();
+      reference.name = 'Reference screenshot (hidden)';
+      reference.resize(frame.width, frame.height);
+      reference.fills = [{ type: 'IMAGE', imageHash: image.hash, scaleMode: 'FILL' }];
+      reference.visible = false;
+      frame.appendChild(reference);
+      reference.x = 0;
+      reference.y = 0;
     }
 
     for (const component of structure.components || []) {
       if (component.id === 'frame' || component.id === 'content') continue;
 
-      const node = figma.createRectangle();
-      node.name = `${component.name} (${component.type})`;
-      node.resize(
-        Math.max(1, component.width || 1),
-        Math.max(1, component.height || 1)
-      );
-      node.fills = [];
+      const type = String(component.type || '').toLowerCase();
+      const width = Math.max(1, component.width || 1);
+      const height = Math.max(1, component.height || 1);
+      const x = component.x || 0;
+      const y = component.y || 0;
+
+      if (type.includes('text') || type.includes('header')) {
+        const text = figma.createText();
+        text.name = `${component.name} (editable text)`;
+        text.fontSize = Math.max(8, Math.min(72, Math.round(Math.max(10, height) * 0.85)));
+        text.characters = component.name;
+        text.fills = [{ type: 'SOLID', color: { r: 0.12, g: 0.14, b: 0.18 } }];
+        text.resize(width, height);
+        frame.appendChild(text);
+        text.x = x;
+        text.y = y;
+        continue;
+      }
+
+      const node = figma.createFrame();
+      node.name = `${component.name} (editable ${component.type})`;
+      node.resize(width, height);
+      node.layoutMode = 'NONE';
+      node.fills = [{
+        type: 'SOLID',
+        color: type.includes('card')
+          ? { r: 0.96, g: 0.97, b: 0.99 }
+          : { r: 0.91, g: 0.93, b: 0.97 }
+      }];
+      node.strokes = [{ type: 'SOLID', color: { r: 0.42, g: 0.46, b: 0.55 } }];
+      node.strokeWeight = 1;
       frame.appendChild(node);
-      node.x = component.x || 0;
-      node.y = component.y || 0;
+      node.x = x;
+      node.y = y;
     }
 
     figma.currentPage.selection = [frame];
