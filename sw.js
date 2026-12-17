@@ -1,4 +1,4 @@
-const CACHE_NAME = 'image-to-figma-toolkit-v2';
+const CACHE_NAME = 'image-to-figma-toolkit-v3';
 const APP_ASSETS = ['./', './index.html', './styles.css', './app.js', './detector.js', './manifest.webmanifest'];
 
 self.addEventListener('install', (event) => {
@@ -7,10 +7,24 @@ self.addEventListener('install', (event) => {
 });
 
 self.addEventListener('activate', (event) => {
-  event.waitUntil(self.clients.claim());
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key)))
+    ).then(() => self.clients.claim())
+  );
 });
 
 self.addEventListener('fetch', (event) => {
-  event.respondWith(caches.open(CACHE_NAME).then(cache => cache.match(event.request)).then((cached) => cached || fetch(event.request)));
-});
+  const request = event.request;
+  if (request.method !== 'GET') return;
 
+  event.respondWith(
+    fetch(request)
+      .then((response) => {
+        const copy = response.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+        return response;
+      })
+      .catch(() => caches.match(request))
+  );
+});
