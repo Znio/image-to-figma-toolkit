@@ -47,7 +47,7 @@ figma.ui.onmessage = async (message) => {
         text.name = `${component.name} (editable text)`;
         text.fontSize = Math.max(8, Math.min(72, Math.round(Math.max(10, height) * 0.85)));
         text.characters = component.name;
-        text.fills = [{ type: 'SOLID', color: { r: 0.12, g: 0.14, b: 0.18 } }];
+        text.fills = [{ type: 'SOLID', color: component.color || { r: 0.12, g: 0.14, b: 0.18 } }];
         text.resize(width, height);
         frame.appendChild(text);
         text.x = x;
@@ -61,9 +61,9 @@ figma.ui.onmessage = async (message) => {
       node.layoutMode = 'NONE';
       node.fills = [{
         type: 'SOLID',
-        color: type.includes('card')
+        color: component.color || (type.includes('card')
           ? { r: 0.96, g: 0.97, b: 0.99 }
-          : { r: 0.91, g: 0.93, b: 0.97 }
+          : { r: 0.91, g: 0.93, b: 0.97 })
       }];
       node.strokes = [{ type: 'SOLID', color: { r: 0.42, g: 0.46, b: 0.55 } }];
       node.strokeWeight = 1;
