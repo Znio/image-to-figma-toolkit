@@ -11,6 +11,15 @@ figma.ui.onmessage = (message) => {
     Math.max(1, structure.frame.height || 1)
   );
 
+  // Keep the original screenshot visible while the detected layers remain editable.
+  if (structure.imageDataUrl) {
+    const comma = structure.imageDataUrl.indexOf(',');
+    const base64 = comma >= 0 ? structure.imageDataUrl.slice(comma + 1) : structure.imageDataUrl;
+    const bytes = Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
+    const image = figma.createImage(bytes);
+    frame.fills = [{ type: 'IMAGE', imageHash: image.hash, scaleMode: 'FILL' }];
+  }
+
   for (const component of structure.components || []) {
     if (component.id === 'frame' || component.id === 'content') continue;
 
