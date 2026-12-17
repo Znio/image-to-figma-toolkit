@@ -6,7 +6,9 @@
   "editorType": ["figma"],
   "networkAccess": {
     "allowedDomains": ["none"],
-    "devAllowedDomains": ["http://localhost:4876"]
+    "devAllowedDomains": [
+      "http://localhost:4876",
+      "ws://localhost:4876"
+    ]
   }
 }
-
