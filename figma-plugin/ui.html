@@ -3,6 +3,7 @@ const status = document.getElementById('status');
 const socket = new WebSocket('ws://localhost:4876');
 socket.addEventListener('open', () => { status.textContent = 'Connected. Use Send to Figma in the toolkit.'; socket.send(JSON.stringify({ role: 'figma-plugin' })); });
 socket.addEventListener('message', event => { const message = JSON.parse(event.data); if (message.type === 'import-structure') parent.postMessage({ pluginMessage: message }, '*'); });
+window.onmessage = (event) => { const message = event.data.pluginMessage || {}; if (message.type === 'import-complete') status.textContent = `Imported ${message.count} detected layers.`; if (message.type === 'import-error') status.textContent = `Import error: ${message.message}`; };
 socket.addEventListener('close', () => { status.textContent = 'Bridge disconnected.'; });
 </script></main>
 
