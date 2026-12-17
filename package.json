@@ -1,0 +1,25 @@
+{
+  "name": "image-to-figma-toolkit",
+  "version": "0.1.0",
+  "description": "A desktop toolkit for reconstructing UI screenshots into editable Figma structures.",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron .",
+    "package": "electron-builder --win portable",
+    "bridge": "node bridge.js"
+  },
+  "keywords": ["electron", "figma", "design-system", "screenshot"],
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^39.2.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.xeniogracias.imagetofigma",
+    "productName": "Image to Figma Toolkit",
+    "files": ["index.html", "styles.css", "app.js", "detector.js", "main.js", "preload.js", "bridge.js", "figma-plugin", "manifest.webmanifest", "sw.js"],
+    "win": { "target": ["portable"] }
+  }
+}
+
