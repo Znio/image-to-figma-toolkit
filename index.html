@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#6941c6" />
+  <meta name="description" content="Reconstruct UI screenshots into editable Figma structures." />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <title>Image to Figma Toolkit</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Neutral UI reconstruction</p>
+        <h1>Image to Figma Toolkit</h1>
+        <p class="subtitle">Turn a screenshot into a measured, editable component map.</p>
+      </div>
+      <div class="topbar-actions">
+        <button id="replaceButton" class="button secondary hidden">Change image</button>
+        <button id="sendButton" class="button secondary" disabled>Send to Figma</button>
+        <button id="exportButton" class="button primary" disabled>Export structure</button>
+      </div>
+    </header>
+
+    <p id="status" role="status"></p><section id="dropzone" class="upload-card" tabindex="0">
+      <input id="imageInput" type="file" accept="image/*" hidden />
+      <div class="upload-icon" aria-hidden="true">&uarr;</div>
+      <h2>Upload a UI screenshot</h2>
+      <p>PNG, JPG, or WEBP. The original image stays in your browser.</p>
+      <button id="browseButton" class="button secondary">Choose image</button>
+      <p class="drop-hint">or drag and drop here</p>
+    </section>
+
+    <section id="workspace" class="workspace hidden">
+      <aside class="panel inspector-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">Inspector</p>
+            <h2>Detected structure</h2>
+          </div>
+          <span id="componentCount" class="count-badge">0</span>
+        </div>
+        <div id="componentList" class="component-list"></div>
+      </aside>
+
+      <section class="panel canvas-panel">
+        <div class="panel-heading canvas-heading">
+          <div>
+            <p class="eyebrow">Preview</p>
+            <h2 id="frameTitle">Untitled frame</h2>
+          </div>
+          <div id="frameSize" class="size-badge"></div>
+        </div>
+        <div class="preview-wrap">
+          <div id="previewStage" class="preview-stage"></div>
+        </div>
+      </section>
+
+      <aside class="panel properties-panel">
+        <p class="eyebrow">Frame properties</p>
+        <h2>Measured output</h2>
+        <dl id="frameProperties" class="properties-list"></dl>
+        <div class="notice">
+          <strong id="selection"></strong>
+          <span>Component types are estimates. Select a layer to inspect its position.</span>
+        </div>
+        <div class="chat-editor">
+          <p class="eyebrow">Prompt editor</p>
+          <h2>Edit without Figma</h2>
+          <div id="chatMessages" class="chat-messages"><div class="chat-message assistant">Upload a screen, then describe the change you want.</div></div>
+          <form id="promptForm" class="prompt-form"><input id="promptInput" type="text" placeholder="e.g. make the frame 1440px wide" autocomplete="off" /><button class="button primary" type="submit">Send</button></form>
+          <p class="prompt-help">Try &ldquo;rename the frame to Booking Details&rdquo; or &ldquo;increase content height by 40px&rdquo;.</p>
+        </div>
+      </aside>
+    </section>
+  </main>
+  <script src="detector.js"></script><script src="app.js"></script>
+</body>
+</html>
+
