@@ -1,6 +1,6 @@
 figma.showUI(__html__, { width: 360, height: 460 });
 
-figma.ui.onmessage = (message) => {
+figma.ui.onmessage = async (message) => {
   if (message.type !== 'import-structure') return;
 
   try {
@@ -30,6 +30,8 @@ figma.ui.onmessage = (message) => {
       reference.x = 0;
       reference.y = 0;
     }
+
+    await figma.loadFontAsync({ family: 'Inter', style: 'Regular' });
 
     for (const component of structure.components || []) {
       if (component.id === 'frame' || component.id === 'content') continue;
